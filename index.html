@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>LifeSpring Bible plan</title>
-<meta name="claude:search" content="A daily Bible reading tracker for LifeSpring Church's two-year chronological plan. It opens on today's Old and New Testament readings, links each to esv.org, and lets you check off the day by filling a water drop. A month-by-month list and progress bars show the whole plan. Blue and green, designed for phones.">
+<meta name="claude:search" content="A daily Bible reading tracker for LifeSpring Church's two-year chronological plan, with an About tab that explains the order and a share button. It opens on today's Old and New Testament readings, links each to esv.org, and lets you check off the day by filling a water drop. A month-by-month list and progress bars show the whole plan. Blue and green, designed for phones.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bible Plan"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -74,7 +74,7 @@ a{color:var(--link)}:focus-visible{outline:3px solid var(--green);outline-offset
 
 <main id="more" hidden>
 <style>
-#more h1{font-size:30px;font-weight:800;padding-bottom:20px}#more h2{font-size:20px;font-weight:700;margin:30px 0 8px}#more p,#more ol{margin:0 0 10px}#more ol{padding-left:1.3em}
+#more h1,#about h1{font-size:30px;font-weight:800;padding-bottom:20px}#more h2,#about h2{font-size:20px;font-weight:700;margin:30px 0 8px}#more p,#more ol,#about p{margin:0 0 10px}#more ol{padding-left:1.3em}
 .bar{margin:20px 0 0}.bar div{display:flex;justify-content:space-between;gap:12px;font-size:16px}.bar div b{font-variant-numeric:tabular-nums}
 .bar u{display:block;height:14px;border-radius:7px;background:var(--line);margin-top:6px;overflow:hidden}.bar u s{display:block;height:100%;background:var(--green)}
 .btn{min-height:46px;padding:10px 18px;border-radius:23px;border:1.5px solid var(--link);color:var(--link);font-weight:600;margin:4px 8px 4px 0;display:inline-block;text-decoration:none}
@@ -87,22 +87,48 @@ a{color:var(--link)}:focus-visible{outline:3px solid var(--green);outline-offset
  <p>Do this before you start checking off days, so your progress stays with the app.</p>
  <ol><li><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</li><li><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen.</li></ol>
  <div id="remind" hidden><h2>Daily reminder</h2><p>Adds a repeating 7:00 a.m. event to your calendar. You can change the time there.</p><a class="btn" href="reminder.ics">Add a reminder</a></div>
- <h2>How the plan works</h2>
- <p>We read the Old Testament once over two years and the New Testament once each year, in the order events happened. Some dates are best estimates.</p>
- <p>You will sometimes read the same event in more than one Gospel. Each writer chose different details, and together they give a fuller picture of Jesus.</p>
- <p>Missed a day? Just pick up with today's reading.</p>
- <h2>About this app</h2>
- <p>Readings open in the ESV Bible at <a href="https://www.esv.org/" target="_blank" rel="noopener">esv.org</a>, so you need a connection to read them. Your checkmarks are saved only on this device.</p>
+ <h2>Start over</h2>
+ <p>Your checkmarks are saved only on this device.</p>
  <button class="btn red" id="reset">Clear my checkmarks</button><span id="sure" hidden><button class="btn red" id="yes">Yes, clear them all</button><button class="btn" id="no">Keep them</button></span>
+</div>
+</main>
+
+<main id="about" hidden>
+<style>
+.pass{list-style:none;padding:0;margin:12px 0 16px}.pass li{border-top:1px solid var(--line);padding:11px 0}.pass li:last-child{border-bottom:1px solid var(--line)}
+.pass a{display:block;font-weight:600;padding:2px 0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#share{flex:none;min-height:44px;margin-top:-5px;padding:8px 20px;border-radius:22px;background:#fff;color:#0f4a64;font-weight:700}
+#shared:not(:empty){padding-top:16px;font-weight:600;overflow-wrap:anywhere}
+</style>
+<div class="band"><div class="in top"><h1>About this plan</h1><button id="share" aria-label="Share this app">Share</button></div></div>
+<div class="in">
+ <div id="shared" role="status"></div>
+ <h2>A chronological plan</h2>
+ <p>This plan goes through the Bible in the order events happened, instead of the order the books are printed. It takes two years, from January 8, 2027 to January 7, 2029.</p>
+ <p>Each day pairs a short Old Testament reading with a short New Testament reading. We finish the Old Testament once and the New Testament twice.</p>
+ <h2>Why the readings are in this order</h2>
+ <p>The books of the Bible are grouped mostly by type. Our reading plan follows the order of events instead, so we can read one unfolding story.</p>
+ <p>David's psalms sit alongside his life where possible, the prophets are read beside the kings they spoke to, and Paul's letters are read within Acts. Some dates are best estimates.</p>
+ <h2>When the same story comes up more than once</h2>
+ <p>Sometimes we read one event several times in a row. Together, the accounts give a fuller picture of Jesus. On March 7 and 8, all four Gospels tell of Jesus feeding the five thousand:</p>
+ <ul class="pass" id="pass"></ul>
+ <p>All four include five loaves, two fish and twelve baskets left over. They differ because each writer chose details that served his readers and purpose, as four guests might describe the same wedding.</p>
+ <p>As you read, ask: <em>What does this writer want me to notice?</em></p>
+ <h2>If you miss a day</h2>
+ <p>Just pick up with the current day's reading.</p>
+ <h2>If something isn't working</h2>
+ <p>We will evaluate the plan along the way. Please tell us, and we can adjust.</p>
+ <h2>Reading the passages</h2>
+ <p>Readings open in the ESV Bible at <a href="https://www.esv.org/" target="_blank" rel="noopener">esv.org</a>, so you need a connection to read them.</p>
 </div>
 </main>
 
 <style>
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav div{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav div{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{min-height:60px;font-size:16px;font-weight:600;color:var(--mut)}nav button[aria-current]{color:var(--link);font-weight:800;box-shadow:inset 0 3px var(--link)}
 </style>
-<nav aria-label="Sections"><div><button data-v="today">Today</button><button data-v="plan">Plan</button><button data-v="more">Progress</button></div></nav>
+<nav aria-label="Sections"><div><button data-v="today">Today</button><button data-v="plan">Plan</button><button data-v="more">Progress</button><button data-v="about">About</button></div></nav>
 
 <script src="plan.js"></script>
 <script>
@@ -165,12 +191,12 @@ function drawPlan(){
 }
 function drawMore(){
   const c=(a,z)=>{let k=0;for(let i=a;i<z;i++)k+=read.has(i);return k};
-  $('bars').innerHTML=[['Whole plan',0,N],['Year 1, from January 8, 2027',0,365],['Year 2, from January 8, 2028',365,N]].map(([l,a,z])=>`<div class="bar"><div><span>${l}</span><b>${c(a,z)} of ${z-a} days</b></div><u><s style="width:${c(a,z)/(z-a)*100}%"></s></u></div>`).join('');
+  $('bars').innerHTML=[['Whole plan',0,N],['Year 1',0,365],['Year 2',365,N]].map(([l,a,z])=>`<div class="bar"><div><span>${l}</span><b>${c(a,z)} of ${z-a} days</b></div><u><s style="width:${c(a,z)/(z-a)*100}%"></s></u></div>`).join('');
 }
 function draw(){
-  for(const v of['today','plan','more'])$(v).hidden=v!==view;
+  for(const v of['today','plan','more','about'])$(v).hidden=v!==view;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  ({today:drawToday,plan:drawPlan,more:drawMore})[view]();
+  ({today:drawToday,plan:drawPlan,more:drawMore,about(){}})[view]();
 }
 const show=v=>{view=v;draw();scrollTo(0,0)};
 const open=i=>{day=clamp(i);show('today')};
@@ -189,6 +215,17 @@ $('month').onchange=e=>{month=+e.target.value;drawPlan()};
 $('mprev').onclick=()=>{month--;drawPlan()};$('mnext').onclick=()=>{month++;drawPlan()};
 const ask=on=>{$('sure').hidden=!on;$('reset').hidden=on};
 $('reset').onclick=()=>ask(true);$('no').onclick=()=>ask(false);$('yes').onclick=()=>{read.clear();save();ask(false);drawMore()};
+
+$('pass').innerHTML=[['Mark 6:30–44','The crowd is like sheep without a shepherd.'],['Matthew 14:13–21','Jesus has compassion and heals the sick.'],['Luke 9:10–17','Jesus speaks about the kingdom of God.'],['John 6:1–15','The food comes from a boy in the crowd.']].map(([p,t])=>`<li><a href="${link(p)}" target="_blank" rel="noopener">${keep(p)}</a>${t}</li>`).join('');
+
+// Share: the phone's own share sheet, or copy the link where there is none.
+$('share').onclick=async()=>{
+  const url=location.origin+location.pathname.replace(/index\.html$/,''),say=t=>{$('shared').textContent=t};
+  if(self!==top)return say('This is a preview. Sharing works once the app is on its website.');
+  say('');
+  if(navigator.share)try{return await navigator.share({title:'LifeSpring Bible reading plan',text:'A two-year chronological Bible reading plan from LifeSpring Church.',url})}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);say('Link copied.')}catch{say('Copy this link: '+url)}
+};
 
 // Reopened on a new day: move to that day's reading.
 const wake=()=>{load();const t=todayIx();if(t!==seen){seen=t;day=clamp(t)}draw()};
