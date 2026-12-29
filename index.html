@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>LifeSpring Bible plan</title>
+<meta name="claude:search" content="A daily Bible reading tracker for LifeSpring Church's two-year chronological plan. It opens on today's Old and New Testament readings, links each to esv.org, and lets you check off the day by filling a water drop. A month-by-month list and progress bars show the whole plan. Blue and green, designed for phones.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bible Plan"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14698d">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Raleway;src:url(raleway.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a21);--ink:light-dark(#14232b,#eaf3f6);--mut:light-dark(#4c606b,#a3b8c2);--line:light-dark(#d9e3e8,#24404d);--band:light-dark(#14698d,#0f4a64);--link:light-dark(#0f6187,#7cc8e8);--green:light-dark(#2f8a38,#5dbb63);--soft:light-dark(#eef6f0,#12302a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.rd b,nav button,.big{font-family:Raleway,system-ui,sans-serif;font-variant-numeric:lining-nums;line-height:1.15;margin:0}
+button,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+a{color:var(--link)}:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px}
+.in{max-width:620px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left,0px))}
+.band{background:var(--band);color:#fff;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.band :focus-visible{outline-color:#fff}
+[hidden]{display:none!important}
+.drop path{transition:fill .25s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="today">
+<style>
+.brand{font:700 15px Raleway,system-ui;display:flex;justify-content:space-between;gap:12px}
+.brand span+span{font-weight:600;font-variant-numeric:lining-nums}
+.head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin:22px -10px 0}
+.head h1{font-size:clamp(27px,7.6vw,38px);font-weight:800}
+.arr{height:48px;font-size:30px;line-height:1}.arr:disabled{opacity:.3;cursor:default}
+.week{display:grid;grid-template-columns:repeat(7,1fr);margin:16px 0 0;padding-bottom:76px}
+.week button{padding:6px 0;font-size:14px;line-height:1.3;min-height:64px;border-radius:10px;display:grid;justify-items:center;gap:3px}
+.week button[aria-current]{background:#ffffff2b}.week button:disabled{opacity:.35;cursor:default}
+.week svg{width:20px;height:25px}
+.check{display:block;margin:-62px auto 0;position:relative;padding:0}
+.check svg{width:132px;height:166px;display:block;filter:none}
+.say{text-align:center;margin:8px 0 22px}.say .big{font-size:21px;font-weight:700}.say p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.rd{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:17px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.rd small{font-size:15px;color:var(--mut)}.rd b{font-size:22px;font-weight:700;grid-column:1;overflow-wrap:break-word}
+.rd i{grid-area:1/2/3/3;font-style:normal;color:var(--link);font-weight:600;font-size:15px}
+.late{border-top:1px solid var(--line);padding:14px 0;font-size:15px;color:var(--mut)}
+.late button{color:var(--link);text-decoration:underline;padding:10px 0;display:block}
+</style>
+<div class="band"><div class="in">
+ <div class="brand"><span>LifeSpring Church</span><span id="count"></span></div>
+ <div class="head"><button class="arr" id="prev" aria-label="Previous day">&#8249;</button><h1 id="date"></h1><button class="arr" id="next" aria-label="Next day">&#8250;</button></div>
+ <div class="week" id="week"></div>
+</div></div>
+<div class="in">
+ <button class="check" id="check" aria-pressed="false" aria-label="Mark this day as read"></button>
+ <div class="say" aria-live="polite"><div class="big" id="say"></div><p id="sub"></p></div>
+ <a class="rd" id="ot" target="_blank" rel="noopener"><small></small><b></b><i>Open</i></a>
+ <a class="rd" id="nt" target="_blank" rel="noopener"><small></small><b></b><i>Open</i></a>
+ <div class="late" id="late" hidden></div>
+</div>
+</main>
+
+<main id="plan" hidden>
+<style>
+.mon{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding-bottom:16px;margin-inline:-10px}
+.mon select{font:800 25px Raleway,system-ui;font-variant-numeric:lining-nums;text-align:center;text-align-last:center;height:48px;color:#fff;width:100%;appearance:none;-webkit-appearance:none}
+.mon option{color:#14232b;background:#fff;font:16px system-ui}
+.row{display:grid;grid-template-columns:52px 1fr;border-bottom:1px solid var(--line);align-items:start}
+.row.now{background:var(--soft);margin-inline:-18px;padding-inline:18px}
+.tick{height:100%;min-height:60px;padding:14px 0 0;display:block;text-align:left}.tick svg{width:25px;height:32px}
+.go{text-align:left;padding:12px 0;font-size:16px;line-height:1.4}.go small{display:block;font-size:14px;color:var(--mut)}.go span{display:block}.go span+span{color:var(--link)}
+</style>
+<div class="band"><div class="in mon"><button class="arr" id="mprev" aria-label="Previous month">&#8249;</button><select id="month" aria-label="Month"></select><button class="arr" id="mnext" aria-label="Next month">&#8250;</button></div></div>
+<div class="in" id="list"></div>
+</main>
+
+<main id="more" hidden>
+<style>
+#more h1{font-size:30px;font-weight:800;padding-bottom:20px}#more h2{font-size:20px;font-weight:700;margin:30px 0 8px}#more p,#more ol{margin:0 0 10px}#more ol{padding-left:1.3em}
+.bar{margin:20px 0 0}.bar div{display:flex;justify-content:space-between;gap:12px;font-size:16px}.bar div b{font-variant-numeric:tabular-nums}
+.bar u{display:block;height:14px;border-radius:7px;background:var(--line);margin-top:6px;overflow:hidden}.bar u s{display:block;height:100%;background:var(--green)}
+.btn{min-height:46px;padding:10px 18px;border-radius:23px;border:1.5px solid var(--link);color:var(--link);font-weight:600;margin:4px 8px 4px 0;display:inline-block;text-decoration:none}
+.btn.red{border-color:light-dark(#b3261e,#f2a19b);color:light-dark(#b3261e,#f2a19b)}
+</style>
+<div class="band"><div class="in"><h1>Your progress</h1></div></div>
+<div class="in">
+ <div id="bars"></div>
+ <h2>Put it on your Home Screen</h2>
+ <p>Do this before you start checking off days, so your progress stays with the app.</p>
+ <ol><li><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</li><li><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen.</li></ol>
+ <div id="remind" hidden><h2>Daily reminder</h2><p>Adds a repeating 7:00 a.m. event to your calendar. You can change the time there.</p><a class="btn" href="reminder.ics">Add a reminder</a></div>
+ <h2>How the plan works</h2>
+ <p>We read the Old Testament once over two years and the New Testament once each year, in the order events happened. Some dates are best estimates.</p>
+ <p>You will sometimes read the same event in more than one Gospel. Each writer chose different details, and together they give a fuller picture of Jesus.</p>
+ <p>Missed a day? Just pick up with today's reading.</p>
+ <h2>About this app</h2>
+ <p>Readings open in the ESV Bible at <a href="https://www.esv.org/" target="_blank" rel="noopener">esv.org</a>, so you need a connection to read them. Your checkmarks are saved only on this device.</p>
+ <button class="btn red" id="reset">Clear my checkmarks</button><span id="sure" hidden><button class="btn red" id="yes">Yes, clear them all</button><button class="btn" id="no">Keep them</button></span>
+</div>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{min-height:60px;font-size:16px;font-weight:600;color:var(--mut)}nav button[aria-current]{color:var(--link);font-weight:800;box-shadow:inset 0 3px var(--link)}
+</style>
+<nav aria-label="Sections"><div><button data-v="today">Today</button><button data-v="plan">Plan</button><button data-v="more">Progress</button></div></nav>
+
+<script src="plan.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), N=DAYS.length, KEY='lifespring-plan-read';
+const base=Date.UTC(...START)/864e5;
+const dayOf=i=>new Date((base+i)*864e5);
+const fmt=(i,o)=>dayOf(i).toLocaleDateString('en-US',{timeZone:'UTC',...o});
+const todayIx=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5-base};
+const clamp=i=>Math.max(0,Math.min(N-1,i));
+const part=(list,i)=>list.filter(p=>p[0]<=i).pop()[1];
+
+// Checkmarks: one character per day, "1" when read.
+let read=new Set;
+const load=()=>{try{read=new Set([...(localStorage.getItem(KEY)||'')].flatMap((c,i)=>c==='1'&&i<N?[i]:[]))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,Array.from({length:N},(_,i)=>read.has(i)?'1':'0').join(''))}catch{}};
+const toggle=i=>{read.has(i)?read.delete(i):read.add(i);save();try{navigator.storage?.persist?.().catch(()=>{})}catch{}};
+
+// esv.org opens several passages from one address, separated by semicolons.
+const link=t=>'https://www.esv.org/'+t.split('; ').flatMap(p=>{
+  const m=p.match(/^(.*?)( [\d:–, ]+)?$/),b=m[1].replace('Psalms','Psalm');
+  return m[2]?m[2].trim().split(', ').map(r=>b+' '+r):[b]}).join(';').replaceAll('–','-').replaceAll(' ','+')+'/';
+
+// Keep each reference on one line.
+const keep=t=>t.split('; ').map(p=>p.replaceAll(' ','\u00a0')).join('; ');
+
+const D='M50 3C78 28 97 53 97 79a47 45 0 0 1-94 0C3 53 22 28 50 3Z';
+const drop=(on,fill,stroke,w,check)=>`<svg class="drop" viewBox="0 0 100 126" aria-hidden="true"><path d="${D}" fill="${on?'var(--green)':fill}" stroke="${on?'var(--green)':stroke}" stroke-width="${w}"/>${on||check?`<path d="M29 80l15 15 28-32" fill="none" stroke="${on?'#fff':'var(--line)'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`:''}</svg>`;
+
+let view='today',day=0,month=0,seen=null;
+const months=[];
+for(let i=0;i<N;i++){const k=dayOf(i).getUTCFullYear()*12+dayOf(i).getUTCMonth();if(months.at(-1)?.k!==k)months.push({k,a:i,z:i});else months.at(-1).z=i}
+
+function drawToday(){
+  const t=todayIx(),on=read.has(day),[o,n]=DAYS[day].split(' | ');
+  $('date').textContent=fmt(day,{weekday:'long',month:'long',day:'numeric'});
+  $('count').textContent=`Day ${day+1} of ${N}`;
+  $('prev').disabled=day<1;$('next').disabled=day>N-2;
+  const s=day-dayOf(day).getUTCDay();
+  $('week').innerHTML=[0,1,2,3,4,5,6].map(j=>{const i=s+j,ok=i>=0&&i<N;
+    return `<button data-d="${i}" ${ok?'':'disabled'} ${i===day?'aria-current="date"':''} aria-label="${fmt(i,{weekday:'long',month:'long',day:'numeric'})}${read.has(i)?', read':''}"><span>${fmt(i,{weekday:'short'})}</span>${drop(read.has(i),'transparent','#fff',8)}<span>${dayOf(i).getUTCDate()}</span></button>`}).join('');
+  $('check').innerHTML=drop(on,'var(--bg)','var(--green)',5,true);
+  $('check').setAttribute('aria-pressed',on);
+  $('say').textContent=on?'Done for this day':'Tap the drop when you have read';
+  $('sub').textContent=on?'Tap again to undo':t<0&&day===0?`We start ${fmt(0,{weekday:'long',month:'long',day:'numeric'})}`:day===t?"Today's reading":day<t?'An earlier day':'Coming up';
+  for(const[id,txt,p]of[['ot',o,'Old Testament: '+part(OT_PARTS,day)],['nt',n,'New Testament: '+part(NT_PARTS,day)]]){
+    const a=$(id);a.href=link(txt);a.querySelector('small').textContent=p;a.querySelector('b').textContent=keep(txt)}
+  let miss=[];for(let i=0;i<Math.min(t,N);i++)if(!read.has(i))miss.push(i);
+  const L=$('late');L.hidden=!(miss.length||day!==clamp(t));L.innerHTML='';
+  if(miss.length&&miss[0]!==day){L.append(`${miss.length} earlier ${miss.length===1?'day is':'days are'} not checked off.`);add(L,`Go to ${fmt(miss[0],{month:'long',day:'numeric'})}`,miss[0])}
+  if(day!==clamp(t))add(L,t<0?'Back to the first day':"Back to today's reading",clamp(t));
+  if(!L.childNodes.length)L.hidden=true;
+}
+const add=(L,txt,i)=>{const b=document.createElement('button');b.textContent=txt;b.dataset.d=i;L.append(b)};
+
+function drawPlan(){
+  const t=todayIx(),m=months[month];$('month').value=month;$('mprev').disabled=month<1;$('mnext').disabled=month>months.length-2;
+  $('list').innerHTML=Array.from({length:m.z-m.a+1},(_,j)=>{const i=m.a+j,[o,n]=DAYS[i].split(' | '),on=read.has(i);
+    return `<div class="row ${i===t?'now':''}"><button class="tick" id="t${i}" data-t="${i}" aria-pressed="${on}" aria-label="${fmt(i,{month:'long',day:'numeric'})}, read">${drop(on,'transparent','var(--mut)',7)}</button><button class="go" data-d="${i}"><small>${fmt(i,{weekday:'long',day:'numeric'})}${i===t?', today':''}</small><span>${keep(o)}</span><span>${keep(n)}</span></button></div>`}).join('');
+}
+function drawMore(){
+  const c=(a,z)=>{let k=0;for(let i=a;i<z;i++)k+=read.has(i);return k};
+  $('bars').innerHTML=[['Whole plan',0,N],['Year 1, from January 8, 2027',0,365],['Year 2, from January 8, 2028',365,N]].map(([l,a,z])=>`<div class="bar"><div><span>${l}</span><b>${c(a,z)} of ${z-a} days</b></div><u><s style="width:${c(a,z)/(z-a)*100}%"></s></u></div>`).join('');
+}
+function draw(){
+  for(const v of['today','plan','more'])$(v).hidden=v!==view;
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  ({today:drawToday,plan:drawPlan,more:drawMore})[view]();
+}
+const show=v=>{view=v;draw();scrollTo(0,0)};
+const open=i=>{day=clamp(i);show('today')};
+
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;
+  if(v==='today')day=clamp(todayIx());
+  if(v==='plan')month=months.findIndex(m=>day>=m.a&&day<=m.z);
+  show(v);
+  if(v==='plan')document.getElementById('t'+day)?.scrollIntoView({block:'center'})};
+$('prev').onclick=()=>open(day-1);$('next').onclick=()=>open(day+1);
+$('check').onclick=()=>{toggle(day);drawToday()};
+for(const id of['week','late','list'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){toggle(+b.dataset.t);drawPlan();$('t'+b.dataset.t).focus({preventScroll:true})}else open(+b.dataset.d)});
+$('month').innerHTML=months.map((m,i)=>`<option value="${i}">${fmt(m.a,{month:'long',year:'numeric'})}</option>`).join('');
+$('month').onchange=e=>{month=+e.target.value;drawPlan()};
+$('mprev').onclick=()=>{month--;drawPlan()};$('mnext').onclick=()=>{month++;drawPlan()};
+const ask=on=>{$('sure').hidden=!on;$('reset').hidden=on};
+$('reset').onclick=()=>ask(true);$('no').onclick=()=>ask(false);$('yes').onclick=()=>{read.clear();save();ask(false);drawMore()};
+
+// Reopened on a new day: move to that day's reading.
+const wake=()=>{load();const t=todayIx();if(t!==seen){seen=t;day=clamp(t)}draw()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
+wake();
+if(self===top){$('remind').hidden=false;try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}}
+}
+</script>
+</body></html>
