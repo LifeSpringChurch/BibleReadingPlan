@@ -30,7 +30,8 @@ a{color:var(--link)}:focus-visible{outline:3px solid var(--green);outline-offset
 .brand{font:700 15px Raleway,system-ui;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand span+span{font-weight:600;font-variant-numeric:lining-nums}
 .head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin:14px -10px 0}
-.head h1{font-size:clamp(27px,7.6vw,38px);font-weight:800}
+.head h1{font-size:clamp(22px,6.6vw,38px);font-weight:800;text-wrap:balance}
+#along{margin:4px 0 0;text-align:center;font-size:15px;font-variant-numeric:lining-nums}
 .arr{height:48px;font-size:30px;line-height:1}.arr:disabled{opacity:.3;cursor:default}
 .week{display:grid;grid-template-columns:repeat(7,1fr);margin:16px 0 0;padding-bottom:76px}
 .week button{padding:6px 0;font-size:14px;line-height:1.3;min-height:64px;border-radius:10px;display:grid;justify-items:center;gap:3px}
@@ -48,6 +49,7 @@ a{color:var(--link)}:focus-visible{outline:3px solid var(--green);outline-offset
 <div class="band"><div class="in">
  <div class="brand"><span class="logo" role="img" aria-label="LifeSpring Church"></span><span id="count"></span></div>
  <div class="head"><button class="arr" id="prev" aria-label="Previous day">&#8249;</button><h1 id="date"></h1><button class="arr" id="next" aria-label="Next day">&#8250;</button></div>
+ <p id="along" hidden></p>
  <div class="week" id="week"></div>
 </div></div>
 <div class="in">
@@ -126,7 +128,7 @@ a{color:var(--link)}:focus-visible{outline:3px solid var(--green);outline-offset
  <h2>Reading the passages</h2>
  <p>Readings open in the ESV Bible at <a href="https://www.esv.org/" target="_blank" rel="noopener">esv.org</a>, so you need a connection to read them.</p>
  <h2>Privacy</h2>
- <p>We count visits anonymously to see how many people are reading along. We can't see who you are. Your checkmarks stay on your device.</p>
+ <p>We count visits anonymously. Once a week we also count your device as reading along, so the app can show how many people are taking part. We can't see who you are, and your checkmarks stay on your device.</p>
  <h2>Questions or comments?</h2>
  <p>We will evaluate the plan along the way and can adjust it. We'd love to hear from you: email <a href="mailto:info@lifespringsc.com?subject=Bible%20reading%20plan">info@lifespringsc.com</a>.</p>
 </div>
@@ -162,7 +164,7 @@ const link=t=>'https://www.esv.org/'+t.split('; ').flatMap(p=>{
   return m[2]?m[2].trim().split(', ').map(r=>b+' '+r):[b]}).join(';').replaceAll('–','-').replaceAll(' ','+')+'/';
 
 // Keep each reference on one line.
-const keep=t=>t.split('; ').map(p=>p.replaceAll(' ','\u00a0')).join('; ');
+const keep=t=>t.split('; ').map(p=>p.replaceAll(' ','\u00a0').replaceAll('–','\u2060–\u2060')).join('; ');
 
 const D='M50 3C78 28 97 53 97 79a47 45 0 0 1-94 0C3 53 22 28 50 3Z';
 const drop=(on,fill,stroke,w,check)=>`<svg class="drop" viewBox="0 0 100 126" aria-hidden="true"><path d="${D}" fill="${on?'var(--green)':fill}" stroke="${on?'var(--green)':stroke}" stroke-width="${w}"/>${on||check?`<path d="M29 80l15 15 28-32" fill="none" stroke="${on?'#fff':'var(--line)'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`:''}</svg>`;
@@ -236,18 +238,33 @@ $('share').onclick=async()=>{
   try{await navigator.clipboard.writeText(url);say('Link copied.')}catch{say('Copy this link: '+url)}
 };
 
-// Anonymous visit count, on the real site only. Results: readwithlifespringsc.goatcounter.com
-const SITE='readwithlifespringsc';
+// Anonymous counts, on the real site only. Results: readwithlifespringsc.goatcounter.com
+const GC='https://readwithlifespringsc.goatcounter.com',WEEK='lifespring-plan-week',SHOW_FROM=10;
 const live=self===top&&/^(www\.)?readwithlifespring\.com$/.test(location.hostname);
 if(live){
   window.goatcounter={path:'/',title:'Bible reading plan',referrer:''};
   const c=document.createElement('script');c.async=true;c.src='https://gc.zgo.at/count.js';
-  c.dataset.goatcounter=`https://${SITE}.goatcounter.com/count`;document.head.append(c);
+  c.dataset.goatcounter=GC+'/count';c.onload=()=>readingAlong();document.head.append(c);
+}
+// From the plan's first day, each device is counted once every 7 days as reading along.
+function readingAlong(){
+  const t=todayIx();if(!live||t<0||t>=N||!navigator.onLine||!window.goatcounter?.count)return;
+  try{const last=localStorage.getItem(WEEK);
+    if(last!==null&&t-last<7&&t>=+last)return;
+    localStorage.setItem(WEEK,t);window.goatcounter.count({path:'/reading-along',title:'Reading along (once a week per device)'})}catch{}
+}
+// Show the last 7 days' number, once there are enough people for it to encourage.
+async function showCount(){
+  const t=todayIx();if(!live||t<0||t>=N)return;
+  try{const from=dayOf(Math.max(0,t-6)).toISOString().slice(0,10);
+    const res=await fetch(`${GC}/counter/${encodeURIComponent('/reading-along')}.json?start=${from}`);if(!res.ok)return;
+    const n=+String((await res.json()).count).replace(/\D/g,'');
+    $('along').hidden=!(n>=SHOW_FROM);$('along').textContent=`${n.toLocaleString('en-US')} people reading along this week`}catch{}
 }
 
 // Reopened on a new day: move to that day's reading, and count the new visit.
-const wake=()=>{load();const t=todayIx();if(t!==seen){if(live&&seen!==null)try{window.goatcounter?.count?.()}catch{}
-seen=t;day=clamp(t)}draw()};
+const wake=()=>{load();const t=todayIx();if(t!==seen){if(live&&seen!==null)try{window.goatcounter?.count?.();readingAlong()}catch{}
+seen=t;day=clamp(t);showCount()}draw()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
 wake();
