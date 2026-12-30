@@ -236,8 +236,8 @@ $('share').onclick=async()=>{
   try{await navigator.clipboard.writeText(url);say('Link copied.')}catch{say('Copy this link: '+url)}
 };
 
-// Anonymous visit count, on the real site only. Results: readwithlifespring.goatcounter.com
-const SITE='readwithlifespring';
+// Anonymous visit count, on the real site only. Results: readwithlifespringsc.goatcounter.com
+const SITE='readwithlifespringsc';
 const live=self===top&&/^(www\.)?readwithlifespring\.com$/.test(location.hostname);
 if(live){
   window.goatcounter={path:'/',title:'Bible reading plan',referrer:''};
