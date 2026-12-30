@@ -125,6 +125,8 @@ a{color:var(--link)}:focus-visible{outline:3px solid var(--green);outline-offset
  <p>Just pick up with the current day's reading.</p>
  <h2>Reading the passages</h2>
  <p>Readings open in the ESV Bible at <a href="https://www.esv.org/" target="_blank" rel="noopener">esv.org</a>, so you need a connection to read them.</p>
+ <h2>Privacy</h2>
+ <p>We count visits anonymously to see how many people are reading along. We can't see who you are. Your checkmarks stay on your device.</p>
  <h2>Questions or comments?</h2>
  <p>We will evaluate the plan along the way and can adjust it. We'd love to hear from you: email <a href="mailto:info@lifespringsc.com?subject=Bible%20reading%20plan">info@lifespringsc.com</a>.</p>
 </div>
@@ -234,8 +236,18 @@ $('share').onclick=async()=>{
   try{await navigator.clipboard.writeText(url);say('Link copied.')}catch{say('Copy this link: '+url)}
 };
 
-// Reopened on a new day: move to that day's reading.
-const wake=()=>{load();const t=todayIx();if(t!==seen){seen=t;day=clamp(t)}draw()};
+// Anonymous visit count, on the real site only. Results: readwithlifespring.goatcounter.com
+const SITE='readwithlifespring';
+const live=self===top&&/^(www\.)?readwithlifespring\.com$/.test(location.hostname);
+if(live){
+  window.goatcounter={path:'/',title:'Bible reading plan',referrer:''};
+  const c=document.createElement('script');c.async=true;c.src='https://gc.zgo.at/count.js';
+  c.dataset.goatcounter=`https://${SITE}.goatcounter.com/count`;document.head.append(c);
+}
+
+// Reopened on a new day: move to that day's reading, and count the new visit.
+const wake=()=>{load();const t=todayIx();if(t!==seen){if(live&&seen!==null)try{window.goatcounter?.count?.()}catch{}
+seen=t;day=clamp(t)}draw()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
 wake();
